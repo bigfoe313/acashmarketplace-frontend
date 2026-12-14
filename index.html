@@ -852,17 +852,17 @@
           <div id="categoryIcon">
             <img src="https://ae-pic-a1.aliexpress-media.com/kf/Sa976459fb7724bf1bca6e153a425a8ebg.png" alt="All Categories">
           </div>
-          <span id="categoryLabel">Select a Category</span>
+          <span id="categoryLabel">All Categories</span>
         </div>
   
         <input
           type="text"
           id="searchInput"
-          placeholder="Search within selected category..."
-          style="display: none;"
+          placeholder="Search all categories..."
+          style="display: block;"
         />
   
-        <button id="clearBtn" style="display: none;">×</button>
+        <button id="clearBtn" style="display: block;">×</button>
   
         <div id="categoryDropdown"></div>
       </div>
@@ -871,7 +871,7 @@
     <button
       id="searchBtn"
       class="search-outside-btn"
-      style="display: none;"
+      style="display: block;"
     >
       🔍 Search
     </button>
@@ -1115,9 +1115,14 @@
     
         categoryDropdown.innerHTML = "";
 
-        searchInput.style.display = "none";
-        document.getElementById("searchBtn").style.display = "none";
-        document.getElementById("clearBtn").style.display = "none";
+        // Default to unrestricted marketplace search; category selection is optional.
+        selectedCategoryId = "";
+        document.getElementById("categoryLabel").textContent = "All Categories";
+        document.getElementById("categoryLabel").style.display = "inline";
+        searchInput.placeholder = "Search all categories...";
+        searchInput.style.display = "block";
+        document.getElementById("searchBtn").style.display = "block";
+        document.getElementById("clearBtn").style.display = "block";
     
         // Create a lookup map using actual AliExpress category IDs
         const categoryMap = new Map();
@@ -1174,10 +1179,13 @@
           selectedCategoryId = "";
           searchInput.value = "";
 
-          searchInput.style.display = "none";
-          document.getElementById("searchBtn").style.display = "none";
-          document.getElementById("clearBtn").style.display = "none";
-          
+          document.getElementById("categoryLabel").textContent = "All Categories";
+          document.getElementById("categoryLabel").style.display = "inline";
+          searchInput.placeholder = "Search all categories...";
+          searchInput.style.display = "block";
+          document.getElementById("searchBtn").style.display = "block";
+          document.getElementById("clearBtn").style.display = "block";
+
           categoryDropdown.classList.remove("show");
     
           document.querySelectorAll(".category-item").forEach(item => {
@@ -1403,12 +1411,18 @@
     // Search button click handler
     searchBtn.addEventListener("click", () => {
       const searchTerm = searchInput.value.trim();
-    
-      // If no keyword was entered, use the selected category name
+
+      // Require a keyword for an all-categories search. Preserve the existing
+      // category-name fallback for searches within a selected subcategory.
+      if (!searchTerm && !selectedCategoryId) {
+        searchInput.focus();
+        return;
+      }
+
       const finalSearchTerm = searchTerm || searchInput.placeholder
         .replace("Search within ", "")
         .replace("...", "");
-    
+
       performSearch(finalSearchTerm, selectedCategoryId);
     });
 
@@ -1416,11 +1430,16 @@
     searchInput.addEventListener("keypress", e => {
       if (e.key === "Enter") {
         const searchTerm = searchInput.value.trim();
-    
+
+        if (!searchTerm && !selectedCategoryId) {
+          searchInput.focus();
+          return;
+        }
+
         const finalSearchTerm = searchTerm || searchInput.placeholder
           .replace("Search within ", "")
           .replace("...", "");
-    
+
         performSearch(finalSearchTerm, selectedCategoryId);
       }
     });
