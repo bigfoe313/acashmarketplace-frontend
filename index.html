@@ -800,7 +800,6 @@
       white-space: nowrap;
     }
     
-    #categoryLabel {
       font-size: 14px;
       font-weight: 600;
       color: var(--primary);
@@ -852,7 +851,6 @@
           <div id="categoryIcon">
             <img src="https://ae-pic-a1.aliexpress-media.com/kf/Sa976459fb7724bf1bca6e153a425a8ebg.png" alt="All Categories">
           </div>
-          <span id="categoryLabel">All Categories</span>
         </div>
   
         <input
@@ -1117,8 +1115,6 @@
 
         // Default to unrestricted marketplace search; category selection is optional.
         selectedCategoryId = "";
-        document.getElementById("categoryLabel").textContent = "All Categories";
-        document.getElementById("categoryLabel").style.display = "inline";
         searchInput.placeholder = "Search all categories...";
         searchInput.style.display = "block";
         document.getElementById("searchBtn").style.display = "block";
@@ -1179,8 +1175,6 @@
           selectedCategoryId = "";
           searchInput.value = "";
 
-          document.getElementById("categoryLabel").textContent = "All Categories";
-          document.getElementById("categoryLabel").style.display = "inline";
           searchInput.placeholder = "Search all categories...";
           searchInput.style.display = "block";
           document.getElementById("searchBtn").style.display = "block";
@@ -1192,7 +1186,6 @@
             item.classList.remove("active");
           });
 
-          document.getElementById("categoryLabel").style.display = "inline"; 
           
         });
     
@@ -1241,7 +1234,6 @@
                 // Save the actual AliExpress category ID
                 selectedCategoryId = subcategory.id;
 
-                document.getElementById("categoryLabel").style.display = "none";
                 
                 // Clear the search box so buyer can enter keywords
                 searchInput.value = "";
