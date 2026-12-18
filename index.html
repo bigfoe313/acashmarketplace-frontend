@@ -950,6 +950,7 @@
   <section class="container" id="everydayEssentials">
     <div class="section-title">
       <h2>Everyday Essentials</h2>
+      <p>Household Items</p>
     </div>
     <div id="everydayEssentialsContainer" class="essentials-carousel" aria-label="Everyday Essentials products">
       <div class="essentials-loading">Loading Everyday Essentials...</div>
@@ -1523,7 +1524,7 @@
     });
 
 
-// Everyday Essentials: load the fixed AliExpress product-ID catalog.
+// Everyday Essentials: load every curated ID; only confirmed products are clickable.
 async function loadEverydayEssentials() {
   const container = document.getElementById("everydayEssentialsContainer");
   if (!container) return;
@@ -1539,51 +1540,65 @@ async function loadEverydayEssentials() {
 
     if (products.length === 0) {
       container.innerHTML = '<div class="essentials-loading">Everyday Essentials are temporarily unavailable. Please check back shortly.</div>';
-      if (Array.isArray(data.unavailable) && data.unavailable.length) {
-        console.warn("Everyday Essentials products unavailable:", data.unavailable);
-      }
       return;
     }
 
     container.innerHTML = "";
     products.forEach(prod => {
-      const deliveryText =
-        prod.min_delivery_days && prod.max_delivery_days &&
-        prod.min_delivery_days !== "N/A" && prod.max_delivery_days !== "N/A"
-          ? `${prod.min_delivery_days}-${prod.max_delivery_days} Days`
-          : prod.min_delivery_days && prod.min_delivery_days !== "N/A"
-          ? `${prod.min_delivery_days} Days`
-          : prod.max_delivery_days && prod.max_delivery_days !== "N/A"
-          ? `${prod.max_delivery_days} Days`
-          : "Delivery estimate unavailable";
+      const available = prod.available === true &&
+        Boolean(prod.sku_id) &&
+        prod.shipping_fee !== null &&
+        prod.shipping_fee !== undefined &&
+        Number.isFinite(Number(prod.shipping_fee));
 
-      const qp = new URLSearchParams({
-        id: prod.id ?? "",
-        title: prod.title ?? "",
-        price: prod.price ?? "0",
-        shipping: prod.shipping_fee ?? "",
-        image: prod.image ?? "",
-        skuId: prod.sku_id ?? "",
-        minDelivery: prod.min_delivery_days ?? "N/A",
-        maxDelivery: prod.max_delivery_days ?? "N/A"
-      }).toString();
+      const deliveryText = available
+        ? (prod.min_delivery_days && prod.max_delivery_days &&
+           prod.min_delivery_days !== "N/A" && prod.max_delivery_days !== "N/A"
+            ? `${prod.min_delivery_days}-${prod.max_delivery_days} Days`
+            : "Delivery estimate unavailable")
+        : "Temporarily unavailable";
 
-      const card = document.createElement("a");
-      card.className = "essentials-card";
-      card.href = `product.html?${qp}`;
-      card.setAttribute("aria-label", `View ${prod.title || "Everyday essential"}`);
+      const card = document.createElement(available ? "a" : "div");
+      card.className = `essentials-card${available ? "" : " essentials-card-unavailable"}`;
+
+      if (available) {
+        const qp = new URLSearchParams({
+          id: prod.id ?? "",
+          title: prod.title ?? "",
+          price: prod.price ?? "0",
+          shipping: prod.shipping_fee,
+          image: prod.image ?? "",
+          skuId: prod.sku_id,
+          minDelivery: prod.min_delivery_days ?? "N/A",
+          maxDelivery: prod.max_delivery_days ?? "N/A"
+        }).toString();
+        card.href = `product.html?${qp}`;
+        card.setAttribute("aria-label", `View ${prod.title || "Everyday essential"}`);
+      } else {
+        card.setAttribute("aria-label", `${prod.title || "Everyday essential"} - temporarily unavailable`);
+        card.setAttribute("aria-disabled", "true");
+      }
+
+      const priceText = prod.price !== null && prod.price !== undefined && Number.isFinite(Number(prod.price))
+        ? `$ ${Number(prod.price).toFixed(2)}`
+        : "Price unavailable";
+      const shippingText = available
+        ? `Shipping: $ ${Number(prod.shipping_fee).toFixed(2)}`
+        : "Shipping: Not confirmed";
+
       card.innerHTML = `
-        <img src="${prod.image || ""}" alt="${prod.title || "Everyday essential"}" loading="lazy">
-        <h3>${prod.title || "Product"}</h3>
-        <div class="essentials-price">$ ${Number(prod.price).toFixed(2)}</div>
-        <div class="essentials-shipping">Shipping: $ ${Number(prod.shipping_fee).toFixed(2)}</div>
-        <div class="essentials-delivery"><i class="fas fa-shipping-fast"></i> ${deliveryText}</div>
+        ${prod.image ? `<img src="${prod.image}" alt="${prod.title || "Everyday essential"}" loading="lazy">` : '<div class="essentials-placeholder">Product details unavailable</div>'}
+        <h3>${prod.title || "Everyday Essential"}</h3>
+        <div class="essentials-price">${priceText}</div>
+        <div class="essentials-shipping">${shippingText}</div>
+        <div class="essentials-delivery">${available ? '<i class="fas fa-shipping-fast"></i>' : '<i class="fas fa-info-circle"></i>'} ${deliveryText}</div>
+        ${available ? "" : '<div class="essentials-unavailable-label">Temporarily unavailable</div>'}
       `;
       container.appendChild(card);
     });
 
     if (Array.isArray(data.unavailable) && data.unavailable.length) {
-      console.warn("Some Everyday Essentials IDs could not be listed:", data.unavailable);
+      console.warn("Everyday Essentials temporarily unavailable:", data.unavailable);
     }
   } catch (error) {
     console.error("Everyday Essentials load failed:", error);
