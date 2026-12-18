@@ -540,27 +540,6 @@
       color: var(--gray);
     }
 
-    /* Instant first-paint placeholders for Everyday Essentials */
-    .essentials-skeleton { cursor: default; pointer-events: none; }
-    .essentials-skeleton-image,
-    .essentials-skeleton-line {
-      background: linear-gradient(90deg, #eeeeee 25%, #f7f7f7 50%, #eeeeee 75%);
-      background-size: 200% 100%;
-      animation: essentialsShimmer 1.35s ease-in-out infinite;
-      border-radius: 7px;
-    }
-    .essentials-skeleton-image { width: 100%; height: 165px; }
-    .essentials-skeleton-line { height: 12px; margin-top: 13px; }
-    .essentials-skeleton-title { width: 88%; height: 16px; margin-top: 17px; }
-    .essentials-skeleton-price { width: 42%; }
-    .essentials-skeleton-delivery { width: 64%; margin-top: 10px; }
-    @keyframes essentialsShimmer {
-      0% { background-position: 100% 0; }
-      100% { background-position: -100% 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .essentials-skeleton-image, .essentials-skeleton-line { animation: none; }
-    }
 
     .essentials-card-unavailable {
       cursor: not-allowed;
@@ -1004,64 +983,43 @@
       <h2>Everyday Essentials</h2>
       <p>Household Items</p>
     </div>
-    <div id="everydayEssentialsContainer" class="essentials-carousel" aria-label="Everyday Essentials products">
-      <div class="essentials-card essentials-skeleton" aria-hidden="true">
-        <div class="essentials-skeleton-image"></div>
-        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+    <div id="everydayEssentialsContainer" class="essentials-carousel" aria-label="Everyday Essentials products"></div>
         <div class="essentials-skeleton-line essentials-skeleton-price"></div>
         <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
       </div>
-      <div class="essentials-card essentials-skeleton" aria-hidden="true">
-        <div class="essentials-skeleton-image"></div>
-        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+      <div class="essentials-skeleton-line essentials-skeleton-title"></div>
         <div class="essentials-skeleton-line essentials-skeleton-price"></div>
         <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
       </div>
-      <div class="essentials-card essentials-skeleton" aria-hidden="true">
-        <div class="essentials-skeleton-image"></div>
-        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+      <div class="essentials-skeleton-line essentials-skeleton-title"></div>
         <div class="essentials-skeleton-line essentials-skeleton-price"></div>
         <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
       </div>
-      <div class="essentials-card essentials-skeleton" aria-hidden="true">
-        <div class="essentials-skeleton-image"></div>
-        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+      <div class="essentials-skeleton-line essentials-skeleton-title"></div>
         <div class="essentials-skeleton-line essentials-skeleton-price"></div>
         <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
       </div>
-      <div class="essentials-card essentials-skeleton" aria-hidden="true">
-        <div class="essentials-skeleton-image"></div>
-        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+      <div class="essentials-skeleton-line essentials-skeleton-title"></div>
         <div class="essentials-skeleton-line essentials-skeleton-price"></div>
         <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
       </div>
-      <div class="essentials-card essentials-skeleton" aria-hidden="true">
-        <div class="essentials-skeleton-image"></div>
-        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+      <div class="essentials-skeleton-line essentials-skeleton-title"></div>
         <div class="essentials-skeleton-line essentials-skeleton-price"></div>
         <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
       </div>
-      <div class="essentials-card essentials-skeleton" aria-hidden="true">
-        <div class="essentials-skeleton-image"></div>
-        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+      <div class="essentials-skeleton-line essentials-skeleton-title"></div>
         <div class="essentials-skeleton-line essentials-skeleton-price"></div>
         <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
       </div>
-      <div class="essentials-card essentials-skeleton" aria-hidden="true">
-        <div class="essentials-skeleton-image"></div>
-        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+      <div class="essentials-skeleton-line essentials-skeleton-title"></div>
         <div class="essentials-skeleton-line essentials-skeleton-price"></div>
         <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
       </div>
-      <div class="essentials-card essentials-skeleton" aria-hidden="true">
-        <div class="essentials-skeleton-image"></div>
-        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+      <div class="essentials-skeleton-line essentials-skeleton-title"></div>
         <div class="essentials-skeleton-line essentials-skeleton-price"></div>
         <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
       </div>
-      <div class="essentials-card essentials-skeleton" aria-hidden="true">
-        <div class="essentials-skeleton-image"></div>
-        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+      <div class="essentials-skeleton-line essentials-skeleton-title"></div>
         <div class="essentials-skeleton-line essentials-skeleton-price"></div>
         <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
       </div>
@@ -1635,12 +1593,75 @@
     });
 
 
-// Everyday Essentials: load every curated ID; only confirmed products are clickable.
+// Render a full catalog snapshot immediately, then replace it with the latest live response.
+const EVERYDAY_ESSENTIALS_STORAGE_KEY = "acashEverydayEssentialsCatalogV1";
+
+function renderEverydayEssentials(products) {
+  const container = document.getElementById("everydayEssentialsContainer");
+  if (!container) return;
+
+  container.innerHTML = "";
+  products.forEach(prod => {
+    const available = prod.available === true &&
+      Boolean(prod.sku_id) &&
+      prod.shipping_fee !== null &&
+      prod.shipping_fee !== undefined &&
+      Number.isFinite(Number(prod.shipping_fee));
+
+    const hasDeliveryEstimate = prod.min_delivery_days && prod.max_delivery_days &&
+      prod.min_delivery_days !== "N/A" && prod.max_delivery_days !== "N/A";
+    const deliveryText = hasDeliveryEstimate
+      ? `${prod.min_delivery_days}-${prod.max_delivery_days} Days`
+      : "Delivery estimate unavailable";
+
+    const card = document.createElement(available ? "a" : "div");
+    card.className = `essentials-card${available ? "" : " essentials-card-unavailable"}`;
+
+    if (available) {
+      const qp = new URLSearchParams({
+        id: prod.id ?? "",
+        title: prod.title ?? "",
+        price: prod.price ?? "0",
+        shipping: prod.shipping_fee,
+        image: prod.image ?? "",
+        skuId: prod.sku_id,
+        minDelivery: prod.min_delivery_days ?? "N/A",
+        maxDelivery: prod.max_delivery_days ?? "N/A"
+      }).toString();
+      card.href = `product.html?${qp}`;
+      card.setAttribute("aria-label", `View ${prod.title || "Everyday essential"}`);
+    } else {
+      card.setAttribute("aria-label", `${prod.title || "Everyday essential"} - temporarily unavailable`);
+      card.setAttribute("aria-disabled", "true");
+    }
+
+    const priceText = prod.price !== null && prod.price !== undefined && Number.isFinite(Number(prod.price))
+      ? `$ ${Number(prod.price).toFixed(2)}`
+      : "Price unavailable";
+    const imageMarkup = prod.image
+      ? `<img src="${prod.image}" alt="${prod.title || "Everyday essential"}" loading="lazy">`
+      : '<div class="essentials-placeholder">Product image unavailable</div>';
+    card.innerHTML = `
+      ${imageMarkup}
+      <h3>${prod.title || "Everyday Essential"}</h3>
+      <div class="essentials-price">${priceText}</div>
+      <div class="essentials-delivery"><i class="fas ${available ? "fa-shipping-fast" : "fa-info-circle"}"></i> ${deliveryText}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
 async function loadEverydayEssentials() {
   const container = document.getElementById("everydayEssentialsContainer");
   if (!container) return;
 
-  // Keep the immediately rendered skeleton cards in place while the catalog loads.
+  // Reuse the last successful catalog saved in this browser for an instant, full-detail first paint.
+  try {
+    const cached = JSON.parse(localStorage.getItem(EVERYDAY_ESSENTIALS_STORAGE_KEY) || "null");
+    if (Array.isArray(cached) && cached.length) renderEverydayEssentials(cached);
+  } catch (error) {
+    console.warn("Everyday Essentials browser cache could not be read:", error);
+  }
 
   try {
     const response = await fetch(`${API_BASE}/api/everyday-essentials`);
@@ -1648,70 +1669,28 @@ async function loadEverydayEssentials() {
 
     const data = await response.json();
     const products = Array.isArray(data.results) ? data.results : [];
-
-    if (products.length === 0) {
-      container.innerHTML = '<div class="essentials-loading">Everyday Essentials are temporarily unavailable. Please check back shortly.</div>';
+    if (!products.length) {
+      if (!container.children.length) {
+        container.innerHTML = '<div class="essentials-loading">Everyday Essentials are temporarily unavailable. Please check back shortly.</div>';
+      }
       return;
     }
 
-    container.innerHTML = "";
-    products.forEach(prod => {
-      const available = prod.available === true &&
-        Boolean(prod.sku_id) &&
-        prod.shipping_fee !== null &&
-        prod.shipping_fee !== undefined &&
-        Number.isFinite(Number(prod.shipping_fee));
-
-      const deliveryText = available
-        ? (prod.min_delivery_days && prod.max_delivery_days &&
-           prod.min_delivery_days !== "N/A" && prod.max_delivery_days !== "N/A"
-            ? `${prod.min_delivery_days}-${prod.max_delivery_days} Days`
-            : "Delivery estimate unavailable")
-        : "Temporarily unavailable";
-
-      const card = document.createElement(available ? "a" : "div");
-      card.className = `essentials-card${available ? "" : " essentials-card-unavailable"}`;
-
-      if (available) {
-        const qp = new URLSearchParams({
-          id: prod.id ?? "",
-          title: prod.title ?? "",
-          price: prod.price ?? "0",
-          shipping: prod.shipping_fee,
-          image: prod.image ?? "",
-          skuId: prod.sku_id,
-          minDelivery: prod.min_delivery_days ?? "N/A",
-          maxDelivery: prod.max_delivery_days ?? "N/A"
-        }).toString();
-        card.href = `product.html?${qp}`;
-        card.setAttribute("aria-label", `View ${prod.title || "Everyday essential"}`);
-      } else {
-        card.setAttribute("aria-label", `${prod.title || "Everyday essential"} - temporarily unavailable`);
-        card.setAttribute("aria-disabled", "true");
-      }
-
-      const priceText = prod.price !== null && prod.price !== undefined && Number.isFinite(Number(prod.price))
-        ? `$ ${Number(prod.price).toFixed(2)}`
-        : "Price unavailable";
-      card.innerHTML = `
-        ${prod.image ? `<img src="${prod.image}" alt="${prod.title || "Everyday essential"}" loading="lazy">` : '<div class="essentials-placeholder">Product details unavailable</div>'}
-        <h3>${prod.title || "Everyday Essential"}</h3>
-        <div class="essentials-price">${priceText}</div>
-        <div class="essentials-delivery">${available ? '<i class="fas fa-shipping-fast"></i>' : '<i class="fas fa-info-circle"></i>'} ${deliveryText}</div>
-      `;
-      container.appendChild(card);
-    });
+    renderEverydayEssentials(products);
+    try {
+      localStorage.setItem(EVERYDAY_ESSENTIALS_STORAGE_KEY, JSON.stringify(products));
+    } catch (error) {
+      console.warn("Everyday Essentials catalog could not be saved in browser cache:", error);
+    }
 
     if (Array.isArray(data.unavailable) && data.unavailable.length) {
       console.warn("Everyday Essentials temporarily unavailable:", data.unavailable);
     }
   } catch (error) {
     console.error("Everyday Essentials load failed:", error);
-    // Preserve the initial skeleton cards if the catalog request fails.
-    const status = document.createElement("div");
-    status.className = "essentials-loading";
-    status.textContent = "Products are taking longer than usual to load. Please try again shortly.";
-    container.appendChild(status);
+    if (!container.children.length) {
+      container.innerHTML = '<div class="essentials-loading">Everyday Essentials could not be loaded. Please try again shortly.</div>';
+    }
   }
 }
 
