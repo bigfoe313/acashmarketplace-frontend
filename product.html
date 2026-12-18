@@ -111,10 +111,10 @@ const stateTaxRates = {
 const params = new URLSearchParams(window.location.search);
 const product = {
   id: params.get("id"),
-  title: decodeURIComponent(params.get("title") || ""),
+  title: params.get("title") || "",
   price: parseFloat(params.get("price") || 0),
   shipping: parseFloat(params.get("shipping") || 0),
-  image: decodeURIComponent(params.get("image") || ""),
+  image: params.get("image") || "",
   skuId: params.get("skuId") || "",
   minDelivery: params.get("minDelivery") || "N/A",
   maxDelivery: params.get("maxDelivery") || "N/A"
