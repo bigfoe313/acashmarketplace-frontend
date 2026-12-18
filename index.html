@@ -1620,7 +1620,7 @@ async function loadEverydayEssentials() {
         ${prod.image ? `<img src="${prod.image}" alt="${prod.title || "Everyday essential"}" loading="lazy">` : '<div class="essentials-placeholder">Product details unavailable</div>'}
         <h3>${prod.title || "Everyday Essential"}</h3>
         <div class="essentials-price">${priceText}</div>
-        <div class="essentials-shipping">${shippingText}</div>
+        ${available ? `<div class="essentials-shipping">${shippingText}</div>` : ""}
         <div class="essentials-delivery">${available ? '<i class="fas fa-shipping-fast"></i>' : '<i class="fas fa-info-circle"></i>'} ${deliveryText}</div>
       `;
       container.appendChild(card);
