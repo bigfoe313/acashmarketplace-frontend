@@ -1541,6 +1541,75 @@
     });
 
 
+// Everyday Essentials: load the fixed AliExpress product-ID catalog.
+async function loadEverydayEssentials() {
+  const container = document.getElementById("everydayEssentialsContainer");
+  if (!container) return;
+
+  container.innerHTML = '<div class="essentials-loading">Loading Everyday Essentials...</div>';
+
+  try {
+    const response = await fetch(`${API_BASE}/api/everyday-essentials`);
+    if (!response.ok) throw new Error(`Catalog request failed: ${response.status}`);
+
+    const data = await response.json();
+    const products = Array.isArray(data.results) ? data.results : [];
+
+    if (products.length === 0) {
+      container.innerHTML = '<div class="essentials-loading">Everyday Essentials are temporarily unavailable. Please check back shortly.</div>';
+      if (Array.isArray(data.unavailable) && data.unavailable.length) {
+        console.warn("Everyday Essentials products unavailable:", data.unavailable);
+      }
+      return;
+    }
+
+    container.innerHTML = "";
+    products.forEach(prod => {
+      const deliveryText =
+        prod.min_delivery_days && prod.max_delivery_days &&
+        prod.min_delivery_days !== "N/A" && prod.max_delivery_days !== "N/A"
+          ? `${prod.min_delivery_days}-${prod.max_delivery_days} Days`
+          : prod.min_delivery_days && prod.min_delivery_days !== "N/A"
+          ? `${prod.min_delivery_days} Days`
+          : prod.max_delivery_days && prod.max_delivery_days !== "N/A"
+          ? `${prod.max_delivery_days} Days`
+          : "Delivery estimate unavailable";
+
+      const qp = new URLSearchParams({
+        id: prod.id ?? "",
+        title: prod.title ?? "",
+        price: prod.price ?? "0",
+        shipping: prod.shipping_fee ?? "",
+        image: prod.image ?? "",
+        skuId: prod.sku_id ?? "",
+        minDelivery: prod.min_delivery_days ?? "N/A",
+        maxDelivery: prod.max_delivery_days ?? "N/A"
+      }).toString();
+
+      const card = document.createElement("article");
+      card.className = "essentials-card";
+      card.innerHTML = `
+        <a href="product.html?${qp}" class="essentials-product-link">
+          <img src="${prod.image || ""}" alt="${prod.title || "Everyday essential"}" loading="lazy">
+          <h3>${prod.title || "Product"}</h3>
+        </a>
+        <div class="essentials-price">$ ${Number(prod.price).toFixed(2)}</div>
+        <div class="essentials-shipping">Shipping: $ ${Number(prod.shipping_fee).toFixed(2)}</div>
+        <div class="essentials-delivery"><i class="fas fa-shipping-fast"></i> ${deliveryText}</div>
+        <a class="essentials-buy" href="product.html?${qp}">View &amp; Buy</a>
+      `;
+      container.appendChild(card);
+    });
+
+    if (Array.isArray(data.unavailable) && data.unavailable.length) {
+      console.warn("Some Everyday Essentials IDs could not be listed:", data.unavailable);
+    }
+  } catch (error) {
+    console.error("Everyday Essentials load failed:", error);
+    container.innerHTML = '<div class="essentials-loading">Unable to load Everyday Essentials right now. Please try again later.</div>';
+  }
+}
+
 // Featured Products Loading
 async function loadFeaturedProducts() {
   const container = document.getElementById("featuredContainer");
@@ -1732,6 +1801,7 @@ async function loadFeaturedProducts() {
     }    
     // Initialize and load
     initCategoryDropdown();
+    loadEverydayEssentials();
     loadFeaturedProducts();
     loadMemberProducts();
     
