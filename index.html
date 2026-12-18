@@ -1546,6 +1546,13 @@ async function loadFeaturedProducts() {
 
     const data = await response.json();
     const products = Array.isArray(data.results) ? data.results : [];
+    const statusText = document.querySelector("#featuredSectionTitle p");
+    if (statusText) {
+      const missingCount = Array.isArray(data.unavailable) ? data.unavailable.length : 0;
+      statusText.textContent = missingCount
+        ? `${products.length} of ${data.requested || 10} selected products are currently available; ${missingCount} could not be confirmed by AliExpress.`
+        : `All ${products.length} selected products are available with confirmed U.S. shipping details.`;
+    }
 
     if (products.length === 0) {
       container.innerHTML = '<div class="essentials-loading">Everyday Essentials are temporarily unavailable. Please check back shortly.</div>';
