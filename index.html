@@ -522,8 +522,8 @@
 
     .essentials-price {
       font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--primary);
+      font-weight: 400;
+      color: #000;
     }
 
     .essentials-shipping,
@@ -1612,15 +1612,10 @@ async function loadEverydayEssentials() {
       const priceText = prod.price !== null && prod.price !== undefined && Number.isFinite(Number(prod.price))
         ? `$ ${Number(prod.price).toFixed(2)}`
         : "Price unavailable";
-      const shippingText = available
-        ? `Shipping: $ ${Number(prod.shipping_fee).toFixed(2)}`
-        : "Shipping: Not confirmed";
-
       card.innerHTML = `
         ${prod.image ? `<img src="${prod.image}" alt="${prod.title || "Everyday essential"}" loading="lazy">` : '<div class="essentials-placeholder">Product details unavailable</div>'}
         <h3>${prod.title || "Everyday Essential"}</h3>
         <div class="essentials-price">${priceText}</div>
-        ${available ? `<div class="essentials-shipping">${shippingText}</div>` : ""}
         <div class="essentials-delivery">${available ? '<i class="fas fa-shipping-fast"></i>' : '<i class="fas fa-info-circle"></i>'} ${deliveryText}</div>
       `;
       container.appendChild(card);
