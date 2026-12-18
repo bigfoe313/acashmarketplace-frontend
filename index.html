@@ -489,6 +489,9 @@
     }
 
     .essentials-card {
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
       flex: 0 0 230px;
       min-width: 230px;
       background: #fff;
@@ -500,11 +503,6 @@
       scroll-snap-align: start;
       display: flex;
       flex-direction: column;
-    }
-
-    .essentials-product-link {
-      color: inherit;
-      text-decoration: none;
     }
 
     .essentials-card img {
@@ -533,22 +531,6 @@
       font-size: 0.82rem;
       color: var(--gray);
       margin-top: 5px;
-    }
-
-    .essentials-buy {
-      display: block;
-      text-align: center;
-      background: var(--primary);
-      color: #fff;
-      text-decoration: none;
-      border-radius: 7px;
-      padding: 9px 12px;
-      margin-top: 13px;
-      font-weight: 600;
-    }
-
-    .essentials-buy:hover {
-      background: var(--primary-dark);
     }
 
     .essentials-loading {
@@ -1586,17 +1568,16 @@ async function loadEverydayEssentials() {
         maxDelivery: prod.max_delivery_days ?? "N/A"
       }).toString();
 
-      const card = document.createElement("article");
+      const card = document.createElement("a");
       card.className = "essentials-card";
+      card.href = `product.html?${qp}`;
+      card.setAttribute("aria-label", `View ${prod.title || "Everyday essential"}`);
       card.innerHTML = `
-        <a href="product.html?${qp}" class="essentials-product-link">
-          <img src="${prod.image || ""}" alt="${prod.title || "Everyday essential"}" loading="lazy">
-          <h3>${prod.title || "Product"}</h3>
-        </a>
+        <img src="${prod.image || ""}" alt="${prod.title || "Everyday essential"}" loading="lazy">
+        <h3>${prod.title || "Product"}</h3>
         <div class="essentials-price">$ ${Number(prod.price).toFixed(2)}</div>
         <div class="essentials-shipping">Shipping: $ ${Number(prod.shipping_fee).toFixed(2)}</div>
         <div class="essentials-delivery"><i class="fas fa-shipping-fast"></i> ${deliveryText}</div>
-        <a class="essentials-buy" href="product.html?${qp}">View &amp; Buy</a>
       `;
       container.appendChild(card);
     });
