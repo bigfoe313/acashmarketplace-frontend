@@ -540,6 +540,28 @@
       color: var(--gray);
     }
 
+    /* Instant first-paint placeholders for Everyday Essentials */
+    .essentials-skeleton { cursor: default; pointer-events: none; }
+    .essentials-skeleton-image,
+    .essentials-skeleton-line {
+      background: linear-gradient(90deg, #eeeeee 25%, #f7f7f7 50%, #eeeeee 75%);
+      background-size: 200% 100%;
+      animation: essentialsShimmer 1.35s ease-in-out infinite;
+      border-radius: 7px;
+    }
+    .essentials-skeleton-image { width: 100%; height: 165px; }
+    .essentials-skeleton-line { height: 12px; margin-top: 13px; }
+    .essentials-skeleton-title { width: 88%; height: 16px; margin-top: 17px; }
+    .essentials-skeleton-price { width: 42%; }
+    .essentials-skeleton-delivery { width: 64%; margin-top: 10px; }
+    @keyframes essentialsShimmer {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .essentials-skeleton-image, .essentials-skeleton-line { animation: none; }
+    }
+
     .essentials-card-unavailable {
       cursor: not-allowed;
       opacity: 0.78;
@@ -983,7 +1005,66 @@
       <p>Household Items</p>
     </div>
     <div id="everydayEssentialsContainer" class="essentials-carousel" aria-label="Everyday Essentials products">
-      <div class="essentials-loading">Loading Everyday Essentials...</div>
+      <div class="essentials-card essentials-skeleton" aria-hidden="true">
+        <div class="essentials-skeleton-image"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-price"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
+      </div>
+      <div class="essentials-card essentials-skeleton" aria-hidden="true">
+        <div class="essentials-skeleton-image"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-price"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
+      </div>
+      <div class="essentials-card essentials-skeleton" aria-hidden="true">
+        <div class="essentials-skeleton-image"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-price"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
+      </div>
+      <div class="essentials-card essentials-skeleton" aria-hidden="true">
+        <div class="essentials-skeleton-image"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-price"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
+      </div>
+      <div class="essentials-card essentials-skeleton" aria-hidden="true">
+        <div class="essentials-skeleton-image"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-price"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
+      </div>
+      <div class="essentials-card essentials-skeleton" aria-hidden="true">
+        <div class="essentials-skeleton-image"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-price"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
+      </div>
+      <div class="essentials-card essentials-skeleton" aria-hidden="true">
+        <div class="essentials-skeleton-image"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-price"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
+      </div>
+      <div class="essentials-card essentials-skeleton" aria-hidden="true">
+        <div class="essentials-skeleton-image"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-price"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
+      </div>
+      <div class="essentials-card essentials-skeleton" aria-hidden="true">
+        <div class="essentials-skeleton-image"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-price"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
+      </div>
+      <div class="essentials-card essentials-skeleton" aria-hidden="true">
+        <div class="essentials-skeleton-image"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-title"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-price"></div>
+        <div class="essentials-skeleton-line essentials-skeleton-delivery"></div>
+      </div>
     </div>
   </section>
 
@@ -1559,7 +1640,7 @@ async function loadEverydayEssentials() {
   const container = document.getElementById("everydayEssentialsContainer");
   if (!container) return;
 
-  container.innerHTML = '<div class="essentials-loading">Loading Everyday Essentials...</div>';
+  // Keep the immediately rendered skeleton cards in place while the catalog loads.
 
   try {
     const response = await fetch(`${API_BASE}/api/everyday-essentials`);
@@ -1626,7 +1707,11 @@ async function loadEverydayEssentials() {
     }
   } catch (error) {
     console.error("Everyday Essentials load failed:", error);
-    container.innerHTML = '<div class="essentials-loading">Unable to load Everyday Essentials right now. Please try again later.</div>';
+    // Preserve the initial skeleton cards if the catalog request fails.
+    const status = document.createElement("div");
+    status.className = "essentials-loading";
+    status.textContent = "Products are taking longer than usual to load. Please try again shortly.";
+    container.appendChild(status);
   }
 }
 
