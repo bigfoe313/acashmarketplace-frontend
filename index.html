@@ -1622,7 +1622,6 @@ async function loadEverydayEssentials() {
         <div class="essentials-price">${priceText}</div>
         <div class="essentials-shipping">${shippingText}</div>
         <div class="essentials-delivery">${available ? '<i class="fas fa-shipping-fast"></i>' : '<i class="fas fa-info-circle"></i>'} ${deliveryText}</div>
-        ${available ? "" : '<div class="essentials-unavailable-label">Temporarily unavailable</div>'}
       `;
       container.appendChild(card);
     });
